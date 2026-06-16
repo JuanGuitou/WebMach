@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+
+# Crawlers de IA — permitidos para AEO
+User-agent: GPTBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://machconsultinghr.com/sitemap-index.xml

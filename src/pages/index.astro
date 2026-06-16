@@ -1,17 +1,554 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Card from '../components/Card.astro';
+import Faq from '../components/Faq.astro';
+import Footer from '../components/Footer.astro';
 
+// JSON-LD: ProfessionalService (actualizado)
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "Mach Consulting",
+  "description": "Agencia boutique de talent acquisition con dos modelos: Forward Deployed Talent Partner (especialista integrado al equipo cliente) y Talent Hunting (búsqueda success-based sin retainer). Especializada en roles estratégicos para empresas digitales en LATAM y USA.",
+  "url": "https://machconsultinghr.com",
+  "areaServed": ["AR", "US"],
+  "foundingDate": "2011",
+  "knowsAbout": [
+    "Forward Deployed Talent Acquisition",
+    "Executive Search",
+    "Talent Hunting",
+    "Tech Recruiting",
+    "Ecommerce Hiring",
+    "C-Level Executive Search",
+    "Performance Marketing Recruiting",
+    "Digital Team Structure",
+    "Talent Onboarding",
+    "Cultural Fit Assessment",
+  ],
+  "email": "juan@machconsultinghr.com",
+  "sameAs": ["https://www.linkedin.com/company/machconsultinghr"],
+};
+
+// §2 — Placeholder logos ([A DEFINIR])
+const clientPlaceholders = [
+  "Cliente A", "Cliente B", "Cliente C",
+  "Cliente D", "Cliente E", "Cliente F",
+];
+
+// §3 — El problema (última milla)
+const problemPoints = [
+  {
+    title: "CVs sin contexto",
+    body: "La agencia ve la vacante, no el equipo real. Mandan perfiles que cumplen el papel pero no van a funcionar con la dinámica de la organización.",
+  },
+  {
+    title: "Stakeholders desalineados",
+    body: "Las áreas no se ponen de acuerdo y la búsqueda se empantana. Ninguna agencia tradicional destraba eso porque no está adentro.",
+  },
+  {
+    title: "Onboarding huérfano",
+    body: "El candidato firma y queda solo. La última milla —la más crítica— nunca se cubre. Resultado: rotación temprana y el costo del proceso de vuelta.",
+  },
+];
+
+// §4 — Forward Deployed Talent Partner benefits
+const fdtpBenefits = [
+  {
+    title: "Integración cultural real",
+    body: "Al estar dentro del equipo mapeamos la cultura invisible que ningún formulario de vacante puede captar. El candidato se integra porque fue evaluado en el contexto real.",
+  },
+  {
+    title: "Alineación de stakeholders",
+    body: "Actuamos como traductores entre las áreas y destrabamos la definición del perfil antes de que la búsqueda se empantane. Desde adentro, lo que tarda semanas en una agencia se resuelve en días.",
+  },
+  {
+    title: "Garantía de rendimiento",
+    body: "No garantizamos reposición si se va: garantizamos que la persona esté rindiendo en producción. Es una garantía sobre el resultado del negocio, no sobre la permanencia.",
+  },
+  {
+    title: "Transferencia de capacidades",
+    body: "Cuando el despliegue termina, te queda un proceso de contratación y onboarding optimizado que tu equipo sigue usando. No dejamos solo personas; dejamos un sistema funcionando.",
+  },
+];
+
+// §6 — Comparativa de modelos
+const comparisonRows = [
+  {
+    label: "Modalidad",
+    fdtp: "Presencial dentro del equipo del partner",
+    hunting: "Remoto desde Mach",
+  },
+  {
+    label: "Profundidad",
+    fdtp: "Estrategia, cultura, partnership operativo continuo",
+    hunting: "Búsqueda estratégica con contacto semanal / bisemanal",
+  },
+  {
+    label: "Cuándo elegirlo",
+    fdtp: "Cultura definida, rol crítico o hipercrecimiento",
+    hunting: "Búsqueda puntual con perfil bien definido",
+  },
+  {
+    label: "Foco del trabajo",
+    fdtp: "Diagnóstico y feedback recíproco del proceso + onboarding acompañado",
+    hunting: "Acceso a red propia + screening + terna calificada en pocos días",
+  },
+  {
+    label: "Garantías",
+    fdtp: "Garantía de rendimiento + off-limits 1 año",
+    hunting: "Garantía 3 meses + off-limits 1 año",
+  },
+];
+
+// §5 — Talent Hunting: cuándo tiene sentido vs Forward Deployed
+const huntingCards: Array<{ title: string; body: string }> = [
+  {
+    title: "Roles donde la cultura no es el bottleneck",
+    body: "Cuando el perfil está claro (ej: dev senior con stack X), no necesitamos despliegue. Cazamos bien y rápido.",
+  },
+  {
+    title: "Motor de hiring continuo",
+    body: "Para empresas que contratan roles repetibles (AEs, BDRs, growth, etc.). Talent Hunting funciona como un motor sostenido, no como un proyecto one-shot.",
+  },
+  {
+    title: "Alto volumen de búsquedas",
+    body: "Manejamos múltiples roles en paralelo sin perder foco. Ideal cuando hay varios procesos abiertos al mismo tiempo.",
+  },
+  {
+    title: "Procesos confidenciales",
+    body: "Reemplazos sensibles o cazas a la competencia. El contacto se hace desde Mach, sin exponer a la empresa.",
+  },
+];
+
+// §7 — Métricas (nuevas, placeholder)
+const metrics = [
+  { value: "2 sem.", label: "Time to present candidates" },
+  { value: "< 6 sem.", label: "Time to hire" },
+  { value: "0%", label: "Rejection rate" },
+  { value: "—", label: "Offer acceptance rate" },
+];
+
+// §8 — Verticales
+const verticals: Array<{ title: string; body: string; href: string }> = [
+  {
+    title: "Business",
+    body: "Ecommerce, Marketing, Operaciones, Finanzas, People. Roles que mueven el negocio.",
+    href: "/business",
+  },
+  {
+    title: "Tech",
+    body: "CTOs, Engineering Managers, Product, Data, Seguridad. Roles que construyen el producto.",
+    href: "/tech",
+  },
+];
+
+// §11 — Proceso
+const processSteps = [
+  {
+    n: "01",
+    title: "Briefing",
+    body: "Entendemos el rol, la cultura y el contexto. No arrancamos hasta tener claro qué hace exitoso al candidato.",
+  },
+  {
+    n: "02",
+    title: "Búsqueda activa",
+    body: "Headhunting directo. No dependemos de base de datos pasiva ni de avisos. Buscamos a quien no está buscando.",
+  },
+  {
+    n: "03",
+    title: "Terna calificada",
+    body: "Presentamos entre 3 y 5 candidatos evaluados con informe por perfil. Primera terna en promedio a dos semanas del briefing.",
+  },
+  {
+    n: "04",
+    title: "Cierre y onboarding",
+    body: "Acompañamos la negociación y el primer día. La búsqueda no termina con la firma; termina cuando el candidato arranca bien.",
+  },
+];
+
+// §12 — FAQ (respuestas 40-60 palabras, auto-contenidas — skill seo-aeo)
+const faqItems = [
+  {
+    question: "¿Qué es el Forward Deployed Talent Partner?",
+    answer:
+      "El Forward Deployed Talent Partner es un especialista de Mach que se integra al equipo del cliente, trabaja algunos días por semana en sus oficinas y diseña la búsqueda y el onboarding desde adentro. A diferencia de una agencia tradicional, no manda CVs desde lejos: destraba contrataciones desde la operación real de la empresa.",
+  },
+  {
+    question: "¿Mach cobra si no encuentra al candidato?",
+    answer:
+      "No. El modelo Talent Hunting de Mach es 100% success-based: cobra únicamente cuando el candidato seleccionado firma su contrato. Sin retainer, sin pago inicial. Si la búsqueda no concluye con una contratación exitosa, el costo para la empresa es cero.",
+  },
+  {
+    question: "¿Cuánto tarda Mach en presentar candidatos?",
+    answer:
+      "Mach presenta una primera terna calificada en un plazo promedio de dos semanas desde el briefing inicial. El tiempo total hasta el cierre ronda las cuatro a seis semanas, dependiendo del seniority del rol y la disponibilidad de candidatos en el mercado.",
+  },
+  {
+    question: "¿Qué cubre la garantía de 3 meses?",
+    answer:
+      "Si el candidato colocado por Mach deja el rol —por renuncia o desvinculación— dentro de los primeros 90 días de incorporación, Mach realiza un reemplazo sin costo adicional. La garantía aplica sobre el mismo rol y no requiere ningún pago extra de parte del cliente.",
+  },
+];
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqItems.map((item) => ({
+    "@type": "Question",
+    "name": item.question,
+    "acceptedAnswer": { "@type": "Answer", "text": item.answer },
+  })),
+};
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout
+  title="Mach Consulting — Talent acquisition de la última milla"
+  description="Forward Deployed Talent Acquisition: el modelo que inventó Palantir, aplicado a la selección de talento. También Talent Hunting success-based, sin retainer, garantía 3 meses. LATAM + USA."
+>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} slot="head" />
+  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} slot="head" />
+
+  <Nav />
+
+  <main>
+    <!-- ① Hero ──────────────────────────────────────────────────────── -->
+    <Hero
+      headline="Talent acquisition de la última milla"
+      subheadline="El modelo que Palantir inventó —y que hoy aplican OpenAI y Anthropic— ahora aplicado a la selección de talento. Somos los primeros en traerlo a Argentina."
+    >
+      <a
+        href="https://calendly.com/machconsulting/30min"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bg-gradient-brand text-white font-semibold px-7 py-3.5 rounded-xl hover:opacity-90 transition-opacity duration-150"
+      >
+        Agendá una llamada
+      </a>
+      <a
+        href="#modelos"
+        class="border border-border-subtle text-text-primary font-semibold px-7 py-3.5 rounded-xl hover:border-brand-teal/50 transition-colors duration-150"
+      >
+        Cómo funciona →
+      </a>
+    </Hero>
+
+    <!-- ② Barra de confianza ──────────────────────────────────────── -->
+    <section class="border-y border-border-subtle py-10 px-6" aria-label="Clientes que confían en Mach">
+      <div class="max-w-6xl mx-auto">
+        <p class="text-center text-xs font-semibold uppercase tracking-widest text-text-muted mb-8">
+          Confían en Mach
+        </p>
+        <div class="flex flex-wrap justify-center items-center gap-x-10 gap-y-5">
+          {clientPlaceholders.map((name) => (
+            <div
+              class="h-9 w-32 rounded-lg bg-surface-card border border-border-subtle flex items-center justify-center"
+              role="img"
+              aria-label={`${name} — logo pendiente`}
+            >
+              <span class="text-xs text-text-muted font-medium">{name}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ El problema — última milla ─────────────────────────────── -->
+    <section class="py-24 px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="max-w-2xl mb-14">
+          <p class="text-sm font-semibold uppercase tracking-widest text-brand-teal mb-4">El problema</p>
+          <h2 class="text-3xl md:text-4xl font-extrabold text-text-primary leading-tight">
+            La selección está rota en la última milla
+          </h2>
+          <p class="mt-4 text-text-secondary leading-relaxed">
+            Las agencias mandan CVs y desaparecen. El problema no es el precio: es que el candidato firma pero la contratación falla en la implementación. Cultura invisible, stakeholders desalineados, onboarding sin acompañamiento.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {problemPoints.map((p) => (
+            <div class="bg-surface-card border border-border-subtle rounded-2xl p-6">
+              <div class="w-8 h-1 bg-gradient-brand rounded-full mb-5" aria-hidden="true" />
+              <h3 class="font-heading font-bold text-lg text-text-primary mb-2">{p.title}</h3>
+              <p class="text-sm text-text-secondary leading-relaxed">{p.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ④ Forward Deployed Talent Partner ───────────────────────── -->
+    <section id="modelos" class="py-24 px-6 bg-surface-raised">
+      <div class="max-w-6xl mx-auto">
+        <div class="max-w-2xl mb-12">
+          <p class="text-sm font-semibold uppercase tracking-widest text-brand-teal mb-4">Modelo 1</p>
+          <h2 class="text-3xl md:text-4xl font-extrabold text-text-primary leading-tight">
+            Forward Deployed Talent Partner
+          </h2>
+          <p class="mt-4 text-text-secondary leading-relaxed">
+            Palantir lo inventó para el software: desplegar ingenieros dentro del cliente en lugar de mandar soluciones desde afuera. OpenAI y Anthropic lo adoptaron para llevar IA a producción. Nosotros aplicamos el mismo modelo a la selección de personas.
+          </p>
+          <p class="mt-3 text-text-secondary leading-relaxed">
+            Un especialista de Mach se integra a tu equipo, trabaja algunos días por semana en tus oficinas, entiende la dinámica real y diseña la búsqueda y el onboarding desde adentro.
+          </p>
+        </div>
+
+        <!-- Pull quote -->
+        <blockquote class="border-l-2 border-brand-teal pl-6 py-1 mb-14 max-w-2xl">
+          <p class="text-xl md:text-2xl font-semibold text-text-primary leading-snug">
+            "El reclutador tradicional vende currículums. El Forward Deployed Talent Partner entrega capacidad operativa instalada."
+          </p>
+        </blockquote>
+
+        <!-- 4 beneficios -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-12">
+          {fdtpBenefits.map((b) => (
+            <div class="bg-surface-card border border-brand-teal/20 rounded-2xl p-6 hover:border-brand-teal/40 transition-colors duration-200">
+              <h3 class="font-heading font-bold text-base text-text-primary mb-2">{b.title}</h3>
+              <p class="text-sm text-text-secondary leading-relaxed">{b.body}</p>
+            </div>
+          ))}
+        </div>
+
+        <a
+          href="https://calendly.com/machconsulting/30min"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-block bg-gradient-brand text-white font-semibold px-7 py-3.5 rounded-xl hover:opacity-90 transition-opacity duration-150"
+        >
+          Agendá una llamada
+        </a>
+      </div>
+    </section>
+
+    <!-- ⑤ Talent Hunting ─────────────────────────────────────────── -->
+    <section class="py-24 px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center max-w-xl mx-auto mb-14">
+          <p class="text-sm font-semibold uppercase tracking-widest text-brand-teal mb-4">Modelo 2</p>
+          <h2 class="text-3xl md:text-4xl font-extrabold text-text-primary">Talent Hunting</h2>
+          <p class="mt-4 text-text-secondary leading-relaxed">
+            Búsqueda proactiva en el mercado. No publicamos vacantes —somos headhunters— y cobramos solo cuando el candidato correcto firma.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {huntingCards.map((card) => (
+            <Card title={card.title} body={card.body} variant="highlight" />
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑥ Comparativa ¿Cuál modelo te conviene? ──────────────────── -->
+    <section class="py-24 px-6 bg-surface-raised">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center max-w-xl mx-auto mb-14">
+          <p class="text-sm font-semibold uppercase tracking-widest text-brand-teal mb-4">Dos modelos</p>
+          <h2 class="text-3xl md:text-4xl font-extrabold text-text-primary">¿Cuál te conviene?</h2>
+          <p class="mt-4 text-text-secondary leading-relaxed">
+            Dependiendo del momento y el tipo de búsqueda, uno u otro tiene más sentido.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-border-subtle overflow-hidden">
+          <!-- Encabezado de columnas -->
+          <div class="grid grid-cols-3 bg-surface-card border-b border-border-subtle">
+            <div class="px-6 py-5 border-r border-border-subtle"></div>
+            <div class="px-6 py-5 border-r border-border-subtle">
+              <p class="text-sm font-extrabold text-gradient-brand font-heading">Forward Deployed</p>
+              <p class="text-xs text-text-muted mt-0.5">Talent Partner</p>
+            </div>
+            <div class="px-6 py-5">
+              <p class="text-sm font-extrabold text-text-primary font-heading">Talent Hunting</p>
+              <p class="text-xs text-text-muted mt-0.5">Success-based</p>
+            </div>
+          </div>
+          <!-- Filas -->
+          {comparisonRows.map((row, i) => (
+            <div class:list={[
+              "grid grid-cols-3",
+              i < comparisonRows.length - 1 ? "border-b border-border-subtle" : "",
+            ]}>
+              <div class="px-6 py-5 border-r border-border-subtle bg-surface-base">
+                <span class="text-xs font-semibold uppercase tracking-wide text-text-muted">{row.label}</span>
+              </div>
+              <div class="px-6 py-5 border-r border-border-subtle">
+                <p class="text-sm text-text-primary leading-relaxed">{row.fdtp}</p>
+              </div>
+              <div class="px-6 py-5">
+                <p class="text-sm text-text-secondary leading-relaxed">{row.hunting}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑦ Métricas ───────────────────────────────────────────────── -->
+    <section class="py-24 px-6" aria-label="Métricas de Mach">
+      <div class="max-w-6xl mx-auto">
+        <p class="text-center text-xs font-semibold uppercase tracking-widest text-text-muted mb-10">
+          Track record — valores placeholder hasta confirmar datos reales
+        </p>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-border-subtle rounded-2xl overflow-hidden">
+          {metrics.map((m) => (
+            <div class="bg-surface-base px-8 py-10 flex flex-col gap-2">
+              <span class="text-3xl md:text-4xl font-extrabold text-gradient-brand font-heading leading-none">
+                {m.value}
+              </span>
+              <span class="text-sm font-medium text-text-secondary mt-1">{m.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑧ Verticales ─────────────────────────────────────────────── -->
+    <section class="py-24 px-6 bg-surface-raised">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center max-w-xl mx-auto mb-14">
+          <p class="text-sm font-semibold uppercase tracking-widest text-brand-teal mb-4">Verticales</p>
+          <h2 class="text-3xl md:text-4xl font-extrabold text-text-primary">Expertise por área</h2>
+          <p class="mt-4 text-text-secondary leading-relaxed">
+            Nos especializamos en dos verticales donde entendemos los roles y el mercado de talento en profundidad.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+          {verticals.map((v) => (
+            <Card title={v.title} body={v.body} href={v.href} variant="highlight" />
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑨ Founder-led ────────────────────────────────────────────── -->
+    <section class="py-24 px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-widest text-brand-teal mb-6">Founder-led</p>
+            <blockquote class="relative mb-8">
+              <span class="absolute -top-4 -left-2 text-6xl font-heading text-brand-teal/20 leading-none select-none" aria-hidden="true">"</span>
+              <p class="text-2xl md:text-3xl font-extrabold text-text-primary leading-snug pl-4">
+                Pienso como founder porque soy founder.
+              </p>
+            </blockquote>
+            <div class="space-y-4 text-text-secondary leading-relaxed">
+              <p>No soy recruiter de carrera. Soy fundador —en talent acquisition y en consumo masivo— y entiendo el dolor de contratar cuando estás poniendo plata propia en juego.</p>
+              <p>Esa experiencia cambia cómo busco candidatos. No presento perfiles, presento personas que yo contrataría. Cada búsqueda la tomo como si estuviera armando mi propio equipo.</p>
+              <p>Por eso el modelo de Mach es success-based: si no entrego, no cobro. Piel en el juego, de los dos lados de la mesa.</p>
+            </div>
+            <div class="mt-8 flex items-center gap-3">
+              <div class="w-px h-8 bg-gradient-brand" aria-hidden="true"></div>
+              <div>
+                <p class="font-semibold text-text-primary text-sm">Juan Guitou</p>
+                <p class="text-xs text-text-muted">Founder, Mach Consulting</p>
+              </div>
+            </div>
+          </div>
+          <!-- Avatar placeholder — foto real reemplaza esto ([A DEFINIR]) -->
+          <div class="flex justify-center lg:justify-end">
+            <div class="relative w-64 h-64 md:w-72 md:h-72">
+              <div class="absolute inset-0 rounded-full bg-gradient-brand opacity-20 blur-2xl" aria-hidden="true"></div>
+              <div class="relative w-full h-full rounded-full bg-surface-card border-2 border-brand-teal/30 flex items-center justify-center">
+                <span class="text-6xl font-extrabold text-gradient-brand font-heading select-none" aria-label="Iniciales de Juan Guitou">JG</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑩ Testimonios ────────────────────────────────────────────── -->
+    <section class="py-24 px-6 bg-surface-raised">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center max-w-xl mx-auto mb-14">
+          <p class="text-sm font-semibold uppercase tracking-widest text-brand-teal mb-4">Testimonios</p>
+          <h2 class="text-3xl md:text-4xl font-extrabold text-text-primary">Lo que dicen quienes trabajaron con Mach</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          {[1, 2].map(() => (
+            <div class="bg-surface-card border border-border-subtle rounded-2xl p-8 flex flex-col gap-6">
+              <div class="flex gap-1" aria-hidden="true">
+                {Array.from({ length: 5 }).map(() => (
+                  <span class="text-brand-teal text-sm">★</span>
+                ))}
+              </div>
+              <p class="text-text-muted text-sm italic leading-relaxed border-l-2 border-border-subtle pl-4">
+                [Testimonio pendiente — se reemplaza con cita real cuando esté disponible]
+              </p>
+              <div class="flex items-center gap-3 mt-auto">
+                <div class="w-9 h-9 rounded-full bg-surface-raised border border-border-subtle flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="text-xs text-text-muted font-semibold">?</span>
+                </div>
+                <div>
+                  <p class="text-sm font-semibold text-text-muted">[Nombre, Empresa]</p>
+                  <p class="text-xs text-text-muted">[Cargo] — [A DEFINIR]</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑪ Cómo trabajamos ─────────────────────────────────────────── -->
+    <section class="py-24 px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center max-w-xl mx-auto mb-16">
+          <p class="text-sm font-semibold uppercase tracking-widest text-brand-teal mb-4">El proceso</p>
+          <h2 class="text-3xl md:text-4xl font-extrabold text-text-primary">Cómo trabajamos</h2>
+          <p class="mt-4 text-text-secondary leading-relaxed">
+            Sin volumen, sin burocracia. Cuatro pasos desde el briefing hasta que el candidato arranca.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {processSteps.map((step) => (
+            <div class="flex flex-col gap-4">
+              <span class="text-5xl font-extrabold font-heading text-gradient-brand leading-none">{step.n}</span>
+              <h3 class="font-heading font-bold text-lg text-text-primary">{step.title}</h3>
+              <p class="text-sm text-text-secondary leading-relaxed">{step.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑫ FAQ ────────────────────────────────────────────────────── -->
+    <section class="bg-surface-raised">
+      <Faq title="Preguntas frecuentes" items={faqItems} />
+    </section>
+
+    <!-- ⑬ CTA final ──────────────────────────────────────────────── -->
+    <section class="py-28 px-6">
+      <div class="max-w-3xl mx-auto text-center">
+        <p class="text-sm font-semibold uppercase tracking-widest text-brand-teal mb-5">¿Listo para empezar?</p>
+        <h2 class="text-3xl md:text-5xl font-extrabold text-text-primary leading-tight">
+          ¿Tenés una búsqueda difícil?
+        </h2>
+        <p class="mt-5 text-lg text-text-secondary max-w-xl mx-auto leading-relaxed">
+          Contanos el rol. En 24 horas te decimos si es una búsqueda que podemos tomar y cómo encaramos la estrategia.
+        </p>
+        <div class="mt-10 flex flex-wrap justify-center gap-4">
+          <a
+            href="https://calendly.com/machconsulting/30min"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="bg-gradient-brand text-white font-semibold px-8 py-4 rounded-xl hover:opacity-90 transition-opacity duration-150 text-base"
+          >
+            Agendá una llamada
+          </a>
+          <a
+            href="/contacto"
+            class="border border-border-subtle text-text-primary font-semibold px-8 py-4 rounded-xl hover:border-brand-teal/50 transition-colors duration-150 text-base"
+          >
+            Escribinos →
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>

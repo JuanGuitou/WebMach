@@ -1,0 +1,40 @@
+---
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: FaqItem[];
+  title?: string;
+}
+
+const { items, title } = Astro.props;
+---
+
+<section class="py-16 px-6">
+  <div class="max-w-3xl mx-auto">
+    {title && (
+      <h2 class="text-3xl md:text-4xl font-extrabold text-gradient-brand text-center mb-12">
+        {title}
+      </h2>
+    )}
+
+    <div class="flex flex-col gap-3">
+      {items.map(item => (
+        <details class="group bg-surface-card border border-border-subtle rounded-xl overflow-hidden">
+          <summary class="flex items-center justify-between gap-4 px-6 py-4 cursor-pointer list-none text-text-primary font-semibold hover:text-brand-teal transition-colors duration-150">
+            {item.question}
+            <span
+              class="shrink-0 text-2xl leading-none text-text-muted transition-transform duration-200 group-open:rotate-45"
+              aria-hidden="true"
+            >+</span>
+          </summary>
+          <div class="px-6 pt-4 pb-5 border-t border-border-subtle text-sm text-text-secondary leading-relaxed">
+            {item.answer}
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

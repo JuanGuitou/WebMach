@@ -1,0 +1,49 @@
+---
+const locale = Astro.currentLocale ?? 'es';
+const year = new Date().getFullYear();
+
+const links = locale === 'es'
+  ? [
+      { href: '/servicios', label: 'Servicios' },
+      { href: '/blog', label: 'Insights' },
+      { href: '/contacto', label: 'Contacto' },
+    ]
+  : [
+      { href: '/en/services', label: 'Services' },
+      { href: '/en/blog', label: 'Insights' },
+      { href: '/en/contact', label: 'Contact' },
+    ];
+---
+
+<footer class="border-t border-border-subtle bg-surface-raised">
+  <div class="max-w-6xl mx-auto px-6 py-12 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-text-muted">
+    <div class="flex flex-col items-center md:items-start gap-1">
+      <span class="font-heading font-extrabold text-base text-gradient-brand">Mach Consulting</span>
+      <span>© {year} — {locale === 'es' ? 'Todos los derechos reservados' : 'All rights reserved'}</span>
+    </div>
+
+    <nav class="flex flex-wrap justify-center gap-5" aria-label="Footer">
+      <a
+        href="mailto:juan@machconsultinghr.com"
+        class="hover:text-brand-teal transition-colors duration-150"
+      >
+        juan@machconsultinghr.com
+      </a>
+      {links.map(link => (
+        <a href={link.href} class="hover:text-brand-teal transition-colors duration-150">
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <a
+      href="https://www.linkedin.com/company/machconsultinghr"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="hover:text-brand-teal transition-colors duration-150 font-medium"
+      aria-label="LinkedIn de Mach Consulting"
+    >
+      LinkedIn ↗
+    </a>
+  </div>
+</footer>

@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  /* Fonts */
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-heading: var(--font-bricolage), system-ui, sans-serif;
+
+  /* Brand gradient: teal → blue */
+  --color-brand-teal:  #18B093;
+  --color-brand-mid:   #1593AB;
+  --color-brand-blue:  #1E63A6;
+
+  /* Dark premium backgrounds */
+  --color-surface-base:   #070A0E;
+  --color-surface-raised: #111827;
+  --color-surface-card:   #1A2236;
+
+  /* Text */
+  --color-text-primary:   #F0F4FF;
+  --color-text-secondary: #94A3B8;
+  --color-text-muted:     #4B5E7A;
+
+  /* Border */
+  --color-border-subtle: #1E2D45;
+}
+
+/* Base dark-premium defaults */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-surface-base);
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+  }
+}
+
+/* Reusable gradient utility */
+@layer utilities {
+  .text-gradient-brand {
+    background: linear-gradient(135deg, #18B093 0%, #1593AB 50%, #1E63A6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .bg-gradient-brand {
+    background: linear-gradient(135deg, #18B093 0%, #1593AB 50%, #1E63A6 100%);
+  }
+
+  .border-gradient-brand {
+    border-image: linear-gradient(135deg, #18B093, #1593AB, #1E63A6) 1;
+  }
+}

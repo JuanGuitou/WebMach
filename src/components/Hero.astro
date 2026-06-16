@@ -1,0 +1,31 @@
+---
+interface Props {
+  headline: string;
+  subheadline?: string;
+}
+
+const { headline, subheadline } = Astro.props;
+---
+
+<section class="relative overflow-hidden py-24 md:py-36 px-6">
+  <!-- Glow de fondo — puramente decorativo, sin JS -->
+  <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] rounded-full opacity-15 blur-3xl bg-gradient-brand"></div>
+  </div>
+
+  <div class="relative max-w-4xl mx-auto text-center">
+    <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight leading-tight text-gradient-brand">
+      {headline}
+    </h1>
+
+    {subheadline && (
+      <p class="mt-6 text-xl md:text-2xl text-text-secondary max-w-2xl mx-auto leading-relaxed">
+        {subheadline}
+      </p>
+    )}
+
+    <div class="mt-10 flex flex-wrap justify-center gap-4">
+      <slot />
+    </div>
+  </div>
+</section>

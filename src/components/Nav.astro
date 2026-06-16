@@ -1,0 +1,82 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+
+const locale = Astro.currentLocale ?? 'es';
+
+const navLinks = locale === 'es'
+  ? [
+      { href: '/', label: 'Inicio' },
+      { href: '/#modelos', label: 'Servicios' },
+      { href: '/blog', label: 'Insights' },
+      { href: '/contacto', label: 'Contacto' },
+    ]
+  : [
+      { href: getRelativeLocaleUrl('en', '/'), label: 'Home' },
+      { href: '/en/#models', label: 'Services' },
+      { href: getRelativeLocaleUrl('en', '/blog'), label: 'Insights' },
+      { href: getRelativeLocaleUrl('en', '/contact'), label: 'Contact' },
+    ];
+
+const esUrl = getRelativeLocaleUrl('es', '/');
+const enUrl = getRelativeLocaleUrl('en', '/');
+const homeUrl = locale === 'es' ? '/' : getRelativeLocaleUrl('en', '/');
+---
+
+<header class="sticky top-0 z-50 border-b border-border-subtle bg-surface-raised/90 backdrop-blur-md">
+  <nav class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-6">
+    <a href={homeUrl} class="text-gradient-brand font-heading text-xl font-extrabold shrink-0">
+      Mach Consulting
+    </a>
+
+    <ul class="hidden md:flex items-center gap-6">
+      {navLinks.map(link => (
+        <li>
+          <a
+            href={link.href}
+            class="text-sm font-medium text-text-secondary hover:text-text-primary transition-colors duration-150"
+          >
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-1 text-sm font-semibold" aria-label="Selector de idioma">
+        <a
+          href={esUrl}
+          class:list={['px-2 py-0.5 rounded transition-colors duration-150', locale === 'es' ? 'text-brand-teal' : 'text-text-muted hover:text-text-primary']}
+          aria-current={locale === 'es' ? 'true' : undefined}
+        >ES</a>
+        <span class="text-text-muted select-none" aria-hidden="true">/</span>
+        <a
+          href={enUrl}
+          class:list={['px-2 py-0.5 rounded transition-colors duration-150', locale === 'en' ? 'text-brand-teal' : 'text-text-muted hover:text-text-primary']}
+          aria-current={locale === 'en' ? 'true' : undefined}
+        >EN</a>
+      </div>
+
+      <!-- Mobile menu — <details> sin JS -->
+      <details class="relative md:hidden group">
+        <summary class="list-none cursor-pointer p-1 text-text-secondary hover:text-text-primary transition-colors duration-150" aria-label="Abrir menú">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="group-open:hidden" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="hidden group-open:block" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </summary>
+        <div class="absolute right-0 top-full mt-2 w-48 bg-surface-card border border-border-subtle rounded-xl shadow-xl p-2 flex flex-col gap-1">
+          {navLinks.map(link => (
+            <a
+              href={link.href}
+              class="text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-surface-raised px-3 py-2 rounded-lg transition-colors duration-150"
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
+      </details>
+    </div>
+  </nav>
+</header>

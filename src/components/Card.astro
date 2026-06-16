@@ -1,0 +1,30 @@
+---
+interface Props {
+  title: string;
+  body: string;
+  href?: string;
+  variant?: 'default' | 'highlight';
+}
+
+const { title, body, href, variant = 'default' } = Astro.props;
+---
+
+<article
+  class:list={[
+    'rounded-2xl border p-6 flex flex-col gap-3 transition-colors duration-200',
+    variant === 'highlight'
+      ? 'bg-surface-card border-brand-teal/40 hover:border-brand-teal/70'
+      : 'bg-surface-card border-border-subtle hover:border-brand-mid/40',
+  ]}
+>
+  <h3 class="text-lg font-semibold text-text-primary font-heading">{title}</h3>
+  <p class="text-sm text-text-secondary leading-relaxed flex-1">{body}</p>
+  {href && (
+    <a
+      href={href}
+      class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-teal hover:text-brand-mid transition-colors duration-150"
+    >
+      Ver más <span aria-hidden="true">→</span>
+    </a>
+  )}
+</article>

@@ -1,0 +1,47 @@
+---
+interface Alternate {
+  lang: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  type?: 'website' | 'article';
+  alternates?: Alternate[];
+}
+
+const {
+  title,
+  description,
+  ogImage = '/og-default.jpg',
+  type = 'website',
+  alternates = [],
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = new URL(ogImage, Astro.site);
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content={type} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={og} />
+<meta property="og:site_name" content="Mach Consulting" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={og} />
+
+{alternates.map((a) => (
+  <link rel="alternate" hreflang={a.lang} href={new URL(a.href, Astro.site)} />
+))}
+{alternates.length > 0 && (
+  <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site)} />
+)}

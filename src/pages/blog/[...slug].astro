@@ -1,0 +1,167 @@
+---
+import { getCollection, render } from 'astro:content';
+import { getAlternates } from '../../i18n/alternates';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', (p) => p.data.lang === 'es' && !p.data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id.replace(/^es\//, '') },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const alternates = await getAlternates(post.data.translationKey);
+
+const fmt = new Intl.DateTimeFormat('es-AR', { year: 'numeric', month: 'long', day: 'numeric' });
+
+// JSON-LD Article (skill seo-aeo)
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": post.data.title,
+  "description": post.data.description,
+  "datePublished": post.data.pubDate.toISOString(),
+  "dateModified": (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+  "inLanguage": "es",
+  "author": {
+    "@type": "Person",
+    "name": "Juan Guitou",
+    "jobTitle": "Founder",
+    "worksFor": { "@type": "Organization", "name": "Mach Consulting", "url": "https://machconsultinghr.com" },
+    "sameAs": "https://www.linkedin.com/company/machconsultinghr",
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Mach Consulting",
+    "url": "https://machconsultinghr.com",
+  },
+};
+---
+
+<BaseLayout
+  title={`${post.data.title} — Mach Consulting`}
+  description={post.data.description}
+  type="article"
+  alternates={alternates}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} slot="head" />
+
+  <Nav />
+
+  <main class="py-20 px-6">
+    <div class="max-w-2xl mx-auto">
+      <!-- Breadcrumb -->
+      <nav class="flex items-center gap-2 text-xs text-text-muted mb-10" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-brand-teal transition-colors duration-150">Inicio</a>
+        <span aria-hidden="true">›</span>
+        <a href="/blog" class="hover:text-brand-teal transition-colors duration-150">Insights</a>
+        <span aria-hidden="true">›</span>
+        <span class="text-text-secondary truncate">{post.data.title}</span>
+      </nav>
+
+      <!-- Header -->
+      <header class="mb-12">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-gradient-brand leading-tight mb-6">
+          {post.data.title}
+        </h1>
+        <div class="flex items-center gap-3 text-sm text-text-muted">
+          <span>Por <strong class="text-text-secondary font-semibold">Juan Guitou</strong>, fundador de Mach</span>
+          <span aria-hidden="true">·</span>
+          <time datetime={post.data.pubDate.toISOString()}>
+            {fmt.format(post.data.pubDate)}
+          </time>
+        </div>
+      </header>
+
+      <!-- Contenido del post -->
+      <article class="prose-mach">
+        <Content />
+      </article>
+
+      <!-- CTA final del post -->
+      <div class="mt-16 pt-10 border-t border-border-subtle">
+        <p class="text-sm font-semibold uppercase tracking-widest text-brand-teal mb-3">¿Querés saber más?</p>
+        <h2 class="text-2xl font-extrabold text-text-primary mb-4">Agendá una llamada con Juan</h2>
+        <p class="text-text-secondary mb-6 leading-relaxed">
+          En 30 minutos te contamos cómo aplicaría el modelo Forward Deployed a tu próxima búsqueda.
+        </p>
+        <a
+          href="https://calendly.com/machconsulting/30min"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-block bg-gradient-brand text-white font-semibold px-6 py-3 rounded-xl hover:opacity-90 transition-opacity duration-150"
+        >
+          Agendá una llamada
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .prose-mach :global(h2) {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-top: 3rem;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, var(--color-brand-teal) 0%, var(--color-brand-mid) 50%, var(--color-brand-blue) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    width: fit-content;
+  }
+  .prose-mach :global(h3) {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    color: var(--color-text-primary);
+  }
+  .prose-mach :global(p) {
+    line-height: 1.75;
+    margin-bottom: 1.25rem;
+    color: var(--color-text-secondary);
+  }
+  .prose-mach :global(strong) {
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+  .prose-mach :global(blockquote) {
+    border-left: 2px solid var(--color-brand-teal);
+    padding: 0.25rem 0 0.25rem 1.5rem;
+    margin: 2rem 0;
+  }
+  .prose-mach :global(blockquote p) {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin-bottom: 0;
+  }
+  .prose-mach :global(ul) {
+    list-style-type: disc;
+    list-style-position: inside;
+    margin-bottom: 1.25rem;
+    color: var(--color-text-secondary);
+  }
+  .prose-mach :global(ul li + li) {
+    margin-top: 0.5rem;
+  }
+  .prose-mach :global(a) {
+    text-decoration: underline;
+    color: var(--color-brand-teal);
+    transition: color 150ms;
+  }
+  .prose-mach :global(a:hover) {
+    color: var(--color-brand-mid);
+  }
+</style>

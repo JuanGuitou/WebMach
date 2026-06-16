@@ -1,0 +1,41 @@
+---
+import '../styles/global.css';
+import Seo from '../components/Seo.astro';
+
+interface Alternate {
+  lang: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  type?: 'website' | 'article';
+  alternates?: Alternate[];
+}
+
+const { title, description, ogImage, type, alternates } = Astro.props;
+const lang = Astro.currentLocale ?? 'es';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <Seo
+      title={title}
+      description={description}
+      ogImage={ogImage}
+      type={type}
+      alternates={alternates}
+    />
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
